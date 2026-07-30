@@ -1,0 +1,29 @@
+{
+  "name": "filemorf-lab",
+  "version": "1.0.0",
+  "description": "Reproducible benchmarks for in-browser file processing — the corpus generator, harness, and correctness gates behind filemorf.com/lab.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Jesse Delia (https://github.com/jddelia)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jddelia/filemorf-lab.git"
+  },
+  "scripts": {
+    "corpus": "tsx corpus/generate.mts",
+    "corpus:write-manifest": "tsx corpus/generate.mts --write-manifest",
+    "bench:node": "tsx bench/node.mts",
+    "bench:browser": "tsx bench/browser/run.mts",
+    "bench": "npm run corpus && npm run bench:node && npm run bench:browser"
+  },
+  "dependencies": {
+    "jszip": "3.10.1",
+    "pdf-lib": "1.17.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "esbuild": "^0.25.0",
+    "playwright": "^1.49.0",
+    "tsx": "^4.19.2"
+  }
+}

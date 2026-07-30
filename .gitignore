@@ -1,0 +1,4 @@
+node_modules/
+corpus/files/
+results/*-latest.json
+.lab-build/

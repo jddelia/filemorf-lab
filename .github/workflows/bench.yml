@@ -1,0 +1,53 @@
+name: bench
+
+# Every push and PR must prove three things on a clean machine:
+#   1. The corpus regenerates BYTE-IDENTICALLY to corpus-manifest.json.
+#   2. Every benchmark's correctness gate passes in Node.
+#   3. Every benchmark's correctness gate passes in a real Chromium page.
+# Timings are recorded and uploaded as artifacts but never asserted — CI
+# runners are shared hardware and their numbers are not comparable to the
+# published results (see README).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Regenerate corpus and verify byte-identity
+        run: npm run corpus
+
+      - name: Node benchmarks + correctness gates
+        run: LAB_RUNS=10 npm run bench:node
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Chromium benchmarks + correctness gates
+        run: LAB_RUNS=10 LAB_BROWSERS=chromium npm run bench:browser
+
+      - name: Upload timing artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-results
+          path: results/*-latest.json
+          retention-days: 30
